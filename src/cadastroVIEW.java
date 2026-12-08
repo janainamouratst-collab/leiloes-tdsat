@@ -3,11 +3,16 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 
+import java.sql.SQLException;
+import javax.swing.JOptionPane;
+
 /**
  *
  * @author Adm
  */
 public class cadastroVIEW extends javax.swing.JFrame {
+
+    private listagemVIEW telaListagem;
 
     /**
      * Creates new form cadastroVIEW
@@ -140,22 +145,62 @@ public class cadastroVIEW extends javax.swing.JFrame {
     }//GEN-LAST:event_cadastroNomeActionPerformed
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
+        String nome = cadastroNome.getText().trim();
+        String valorTexto = cadastroValor.getText().trim();
+
+        if (nome.isEmpty() || valorTexto.isEmpty()) {
+            JOptionPane.showMessageDialog(this,
+                    "Preencha o nome e o valor do produto.",
+                    "Campos obrigatórios", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        final int valor;
+        try {
+            valor = Integer.parseInt(valorTexto);
+        } catch (NumberFormatException erro) {
+            JOptionPane.showMessageDialog(this,
+                    "Informe um valor numérico inteiro.",
+                    "Valor inválido", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
         ProdutosDTO produto = new ProdutosDTO();
-        String nome = cadastroNome.getText();
-        String valor = cadastroValor.getText();
-        String status = "A Venda";
         produto.setNome(nome);
-        produto.setValor(Integer.parseInt(valor));
-        produto.setStatus(status);
-        
-        ProdutosDAO produtodao = new ProdutosDAO();
-        produtodao.cadastrarProduto(produto);
-        
+        produto.setValor(valor);
+        produto.setStatus("A Venda");
+
+        try {
+            boolean cadastrado = new ProdutosDAO().cadastrarProduto(produto);
+            if (cadastrado) {
+                JOptionPane.showMessageDialog(this,
+                        "Produto cadastrado com sucesso.",
+                        "Cadastro realizado", JOptionPane.INFORMATION_MESSAGE);
+                cadastroNome.setText("");
+                cadastroValor.setText("");
+                if (telaListagem != null && telaListagem.isDisplayable()) {
+                    telaListagem.atualizarTabela();
+                }
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "O produto não foi cadastrado.",
+                        "Erro no cadastro", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (SQLException erro) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível cadastrar o produto.\nDetalhes: " + erro.getMessage(),
+                    "Erro no cadastro", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
     private void btnProdutosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnProdutosActionPerformed
-        listagemVIEW listagem = new listagemVIEW(); 
-        listagem.setVisible(true);
+        if (telaListagem == null || !telaListagem.isDisplayable()) {
+            telaListagem = new listagemVIEW();
+        } else {
+            telaListagem.atualizarTabela();
+        }
+        telaListagem.setVisible(true);
+        telaListagem.toFront();
     }//GEN-LAST:event_btnProdutosActionPerformed
 
     /**
