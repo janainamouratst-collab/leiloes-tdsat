@@ -21,6 +21,18 @@ public class listagemVIEW extends javax.swing.JFrame {
     public listagemVIEW() {
         initComponents();
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        id_produto_venda.setEditable(false);
+        listaProdutos.getSelectionModel().addListSelectionListener(evt -> {
+            if (!evt.getValueIsAdjusting()) {
+                int linhaSelecionada = listaProdutos.getSelectedRow();
+                if (linhaSelecionada >= 0) {
+                    int linhaModelo = listaProdutos.convertRowIndexToModel(linhaSelecionada);
+                    id_produto_venda.setText(String.valueOf(listaProdutos.getModel().getValueAt(linhaModelo, 0)));
+                } else {
+                    id_produto_venda.setText("");
+                }
+            }
+        });
         listarProdutos();
     }
 
@@ -63,7 +75,7 @@ public class listagemVIEW extends javax.swing.JFrame {
         jLabel1.setText("Lista de Produtos");
 
         jLabel2.setFont(new java.awt.Font("Lucida Fax", 0, 14)); // NOI18N
-        jLabel2.setText("Vender Produto (ID)");
+        jLabel2.setText("ID selecionado");
 
         jScrollPane2.setViewportView(id_produto_venda);
 
@@ -139,17 +151,38 @@ public class listagemVIEW extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnVenderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVenderActionPerformed
-        String id = id_produto_venda.getText();
-        
-        ProdutosDAO produtosdao = new ProdutosDAO();
-        
-        //produtosdao.venderProduto(Integer.parseInt(id));
-        listarProdutos();
+        int linhaSelecionada = listaProdutos.getSelectedRow();
+        if (linhaSelecionada < 0) {
+            JOptionPane.showMessageDialog(this,
+                    "Selecione um produto na tabela.",
+                    "Nenhum produto selecionado", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        int linhaModelo = listaProdutos.convertRowIndexToModel(linhaSelecionada);
+        int id = ((Number) listaProdutos.getModel().getValueAt(linhaModelo, 0)).intValue();
+
+        try {
+            boolean vendido = new ProdutosDAO().venderProduto(id);
+            listarProdutos();
+            if (vendido) {
+                JOptionPane.showMessageDialog(this,
+                        "Produto vendido com sucesso.",
+                        "Venda realizada", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "O produto não foi encontrado ou não pôde ser vendido.",
+                        "Erro na venda", JOptionPane.ERROR_MESSAGE);
+            }
+        } catch (SQLException erro) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível vender o produto.\nDetalhes: " + erro.getMessage(),
+                    "Erro na venda", JOptionPane.ERROR_MESSAGE);
+        }
     }//GEN-LAST:event_btnVenderActionPerformed
 
     private void btnVendasActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVendasActionPerformed
-        //vendasVIEW vendas = new vendasVIEW(); 
-        //vendas.setVisible(true);
+        new vendasVIEW().setVisible(true);
     }//GEN-LAST:event_btnVendasActionPerformed
 
     private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
